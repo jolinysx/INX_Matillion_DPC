@@ -1,0 +1,21 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    Customer_Weather_Forecast_Data:
+      type: "table-input"
+      parameters:
+        componentName: "Customer_Weather_Forecast_Data"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Customer_Weather_Forecast_Data"
+        columnNames:
+        - "DATA_VALUE"
+        timeOffset:
+design:
+  components:
+    Customer_Weather_Forecast_Data:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1

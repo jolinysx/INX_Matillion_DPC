@@ -1,0 +1,112 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+        - "Google Sheets"
+      parameters:
+        componentName: "Start"
+    Google Sheets:
+      type: "modular-google-sheets-input-v0"
+      transitions:
+        success:
+        - "Table Iterator"
+      parameters:
+        componentName: "Google Sheets"
+        componentId: "modular-google-sheets-input-v0"
+        inputId: "google-sheets-input-v0"
+        google-sheets-input-v0:
+          connection:
+            authType: "OAUTH_USER_TOKENS"
+            secretReferenceId: "sindisiwej-google-sheets"
+          connectionOptions:
+          spreadsheetName: "business_locations"
+          containsHeaderRow: "Yes"
+          mode: "BASIC"
+          cellRange:
+          dataSource: "business_locations_business_locations_no_gaps"
+          dataSelection:
+          - "id"
+          - "CUSTOMER_RID"
+          - "ACCOUNT_NAME"
+          - "CITY"
+          - "STATE"
+          - "ZIP"
+          - "LATITUDE"
+          - "LONGITUDE"
+          dataSourceFilter:
+          combineFilters: "AND"
+          limit:
+          autoDebug: "No"
+        outputId: "snowflake-output-connector-v0"
+        snowflake-output-connector-v0:
+          warehouse: "[Environment Default]"
+          database: "[Environment Default]"
+          schema: "[Environment Default]"
+          tableName: "Customer_Data"
+          createTableMode: "REPLACE_IF_EXISTS"
+          primaryKeys:
+          cleanStagedFiles: "Yes"
+          stagePlatform: "SNOWFLAKE"
+          trimStringColumns: "No"
+          stringNullIsNull: "No"
+          snowflake#internalStageType: "USER"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Table Iterator:
+      type: "table-iterator"
+      iterationTarget: "Run API Call"
+      parameters:
+        componentName: "Table Iterator"
+        mode: "Basic"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Customer_Data"
+        concurrency: "Sequential"
+        columnMapping:
+        - - "LATITUDE"
+          - "lat"
+        - - "LONGITUDE"
+          - "longvar"
+        orderBy:
+        sort: "Ascending"
+        breakOnFailure: "No"
+      postProcessing:
+        updateOutputMessage: "UPDATED VARIABLES ARE ${lat}, ${l}"
+        updateScalarVariables:
+    Run API Call:
+      type: "run-orchestration"
+      parameters:
+        componentName: "Run API Call"
+        orchestrationJob: "AI Custom Connectors/API Call.orch.yaml"
+        setScalarVariables:
+        setGridVariables:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+design:
+  components:
+    Start:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1
+    Google Sheets:
+      position:
+        x: 280
+        "y": 0
+      tempMetlId: 2
+    Table Iterator:
+      position:
+        x: 440
+        "y": -20
+      tempMetlId: 3
+    Run API Call:
+      position:
+        x: 440
+        "y": -20
+      tempMetlId: 5

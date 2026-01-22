@@ -1,0 +1,52 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+        - "Load Excel Data"
+      parameters:
+        componentName: "Start"
+    Load Excel Data:
+      type: "excel-query"
+      parameters:
+        componentName: "Load Excel Data"
+        basicAdvancedMode: "Basic"
+        storageType: "Amazon S3 Storage"
+        storageUrl: "s3://matillion-docs/Attachments/academy/Shipment_Weather_Delay_Data.xlsx"
+        containsHeaderRow: "Yes"
+        type: "Standard"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Shipment_Weather_Delay_Data"
+        dataSource: "Updated_Shipment_Weather_Delay_"
+        dataSelection:
+        - "City"
+        - "Country"
+        - "Delay (hrs)"
+        - "Humidity (%)"
+        - "RowId"
+        - "Temperature (°C)"
+        - "Temperature (°F)"
+        - "Weather"
+        - "Wind (kph)"
+        - "Wind (mph)"
+        combineFilters: "And"
+        stage: "[Custom]"
+        stagePlatform: "Snowflake Managed"
+        autoDebug: "Off"
+design:
+  components:
+    Start:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1
+    Load Excel Data:
+      position:
+        x: 160
+        "y": 0
+      tempMetlId: 2

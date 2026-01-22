@@ -1,0 +1,25 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    QUARTERLY_SPEND_DATA:
+      type: "table-input"
+      parameters:
+        componentName: "QUARTERLY_SPEND_DATA"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "QUARTERLY_SPEND_DATA"
+        columnNames:
+        - "Company Name"
+        - "Quarter"
+        - "Quarterly Spend (USD)"
+        - "RowId"
+        - "Year"
+        timeOffset:
+design:
+  components:
+    QUARTERLY_SPEND_DATA:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1

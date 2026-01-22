@@ -1,0 +1,20 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    SINDI_CUSTOMER_DATA:
+      type: "table-input"
+      parameters:
+        componentName: "SINDI_CUSTOMER_DATA"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "SINDI_CUSTOMER_DATA"
+        columnNames:
+        timeOffset:
+design:
+  components:
+    SINDI_CUSTOMER_DATA:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1

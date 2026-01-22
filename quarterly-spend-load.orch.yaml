@@ -1,0 +1,45 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+          - "Load Quarterly Spend Data"
+      parameters:
+        componentName: "Start"
+    Load Quarterly Spend Data:
+      type: "excel-query"
+      parameters:
+        componentName: "Load Quarterly Spend Data"
+        basicAdvancedMode: "Basic"
+        storageType: "Amazon S3 Storage"
+        storageUrl: "s3://matillion-docs/Attachments/academy/Quarterly_Spend_Data.xlsx"
+        containsHeaderRow: "Yes"
+        type: "Standard"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "QUARTERLY_SPEND_DATA"
+        dataSource: "Quarterly_Spend_Data"
+        dataSelection:
+          - "Company Name"
+          - "Quarter"
+          - "Quarterly Spend (USD)"
+          - "RowId"
+          - "Year"
+        combineFilters: "And"
+        stage: "[Custom]"
+        stagePlatform: "Snowflake Managed"
+        autoDebug: "Off"
+design:
+  components:
+    Start:
+      position:
+        x: 0
+        y: 0
+    Load Quarterly Spend Data:
+      position:
+        x: 160
+        y: 0
