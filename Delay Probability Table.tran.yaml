@@ -1,0 +1,220 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    Customer Data:
+      type: "table-input"
+      parameters:
+        componentName: "Customer Data"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Customer_Data"
+        columnNames:
+        - "id"
+        - "CUSTOMER_RID"
+        - "ACCOUNT_NAME"
+        - "CITY"
+        - "STATE"
+        - "ZIP"
+        - "LATITUDE"
+        - "LONGITUDE"
+    Remove Duplicate Customers:
+      type: "distinct"
+      sources:
+      - "Customer Data"
+      parameters:
+        componentName: "Remove Duplicate Customers"
+        columns:
+        - "id"
+        - "CUSTOMER_RID"
+        - "ACCOUNT_NAME"
+        - "CITY"
+        - "STATE"
+        - "ZIP"
+        - "LATITUDE"
+        - "LONGITUDE"
+    Customer Weather Forecast Data:
+      type: "table-input"
+      parameters:
+        componentName: "Customer Weather Forecast Data"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Customer_Weather_Forecast_Data"
+        columnNames:
+        - "DATA_VALUE"
+    Parse Weather Forecast:
+      type: "calculator"
+      sources:
+      - "Customer Weather Forecast Data"
+      parameters:
+        componentName: "Parse Weather Forecast"
+        includeInputColumns: "No"
+        calculations:
+        - - |
+            GET_PATH("DATA_VALUE", 'location.name')
+          - "Forecast_City"
+        - - |
+            GET_PATH("DATA_VALUE", 'location.country')
+          - "Forecast_Country"
+        - - |
+            "DATA_VALUE"
+          - "FORECAST_DAY_RAW"
+    Flatten Forecast Days:
+      type: "calculator"
+      sources:
+      - "Parse Weather Forecast"
+      parameters:
+        componentName: "Flatten Forecast Days"
+        includeInputColumns: "Yes"
+        calculations:
+        - - |
+            GET_PATH("FORECAST_DAY_RAW", 'forecast.forecastday[0].date')
+          - "Forecast_Date"
+        - - |
+            GET_PATH("FORECAST_DAY_RAW", 'forecast.forecastday[0].day.condition.text')
+          - "Forecast_Weather"
+    Shipment Weather Delay Data:
+      type: "table-input"
+      parameters:
+        componentName: "Shipment Weather Delay Data"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Shipment_Weather_Delay_Data"
+        columnNames:
+        - "City"
+        - "Country"
+        - "Delay (hrs)"
+        - "Humidity (%)"
+        - "RowId"
+        - "Temperature (°C)"
+        - "Temperature (°F)"
+        - "Weather"
+        - "Wind (kph)"
+        - "Wind (mph)"
+    Remove Duplicate Delays:
+      type: "distinct"
+      sources:
+      - "Shipment Weather Delay Data"
+      parameters:
+        componentName: "Remove Duplicate Delays"
+        columns:
+        - "City"
+        - "Country"
+        - "Delay (hrs)"
+        - "Humidity (%)"
+        - "RowId"
+        - "Temperature (°C)"
+        - "Temperature (°F)"
+        - "Weather"
+        - "Wind (kph)"
+        - "Wind (mph)"
+    Standardize Weather Categories:
+      type: "map-values"
+      sources:
+      - "Remove Duplicate Delays"
+      parameters:
+        componentName: "Standardize Weather Categories"
+        valueMap:
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Snow%"
+          - "Snowy"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Rain%"
+          - "Rainy"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Fog%"
+          - "Foggy"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Wind%"
+          - "Windy"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Sun%"
+          - "Sunny"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Clear%"
+          - "Sunny"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Cloud%"
+          - "Cloudy"
+        - - "Weather"
+          - "Is"
+          - "Like"
+          - "%Overcast%"
+          - "Cloudy"
+        columnName: "Weather_Category"
+        other: "Other"
+    Historical Delay Reference:
+      type: "aggregate"
+      sources:
+      - "Standardize Weather Categories"
+      parameters:
+        componentName: "Historical Delay Reference"
+        groupings:
+        - "Weather_Category"
+        aggregations:
+        - - "Delay (hrs)"
+          - "Average"
+        - - "City"
+          - "Count"
+        groupingType: "Group By"
+design:
+  components:
+    Customer Data:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1
+    Remove Duplicate Customers:
+      position:
+        x: 240
+        "y": 0
+      tempMetlId: 4
+    Shipment Weather Delay Data:
+      position:
+        x: 0
+        "y": 240
+      tempMetlId: 3
+    Remove Duplicate Delays:
+      position:
+        x: 240
+        "y": 240
+      tempMetlId: 5
+    Standardize Weather Categories:
+      position:
+        x: 480
+        "y": 240
+      tempMetlId: 6
+    Historical Delay Reference:
+      position:
+        x: 720
+        "y": 240
+      tempMetlId: 7
+    Customer Weather Forecast Data:
+      position:
+        x: 0
+        "y": 120
+      tempMetlId: 2
+    Parse Weather Forecast:
+      position:
+        x: 240
+        "y": 120
+      tempMetlId: 8
+    Flatten Forecast Days:
+      position:
+        x: 480
+        "y": 120
+      tempMetlId: 9

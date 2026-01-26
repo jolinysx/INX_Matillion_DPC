@@ -1,0 +1,30 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    Shipment_Weather_Delay_Data:
+      type: "table-input"
+      parameters:
+        componentName: "Shipment_Weather_Delay_Data"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Shipment_Weather_Delay_Data"
+        columnNames:
+        - "City"
+        - "Country"
+        - "Delay (hrs)"
+        - "Humidity (%)"
+        - "RowId"
+        - "Temperature (°C)"
+        - "Temperature (°F)"
+        - "Weather"
+        - "Wind (kph)"
+        - "Wind (mph)"
+        timeOffset:
+design:
+  components:
+    Shipment_Weather_Delay_Data:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1

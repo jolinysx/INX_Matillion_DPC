@@ -1,0 +1,139 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+        - "Excel Query"
+        - "Google Sheets"
+      parameters:
+        componentName: "Start"
+    Excel Query:
+      type: "excel-query"
+      transitions:
+        success:
+        - "And"
+      parameters:
+        componentName: "Excel Query"
+        basicAdvancedMode: "Basic"
+        storageType: "Amazon S3 Storage"
+        storageUrl: "s3://matillion-docs/Attachments/academy/socialmediadata.xlsx"
+        containsHeaderRow: "Yes"
+        cellRange:
+        connectionOptions:
+        dataSource: "posts"
+        dataSelection:
+        - "Likes"
+        - "PostID"
+        - "PostTitle"
+        - "RowId"
+        - "UserID"
+        dataSourceFilter:
+        combineFilters: "And"
+        limit:
+        type: "Standard"
+        primaryKeys:
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "posts"
+        stage: "[Custom]"
+        stagePlatform: "Snowflake Managed"
+        loadOptions:
+        autoDebug: "Off"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Google Sheets:
+      type: "modular-google-sheets-input-v0"
+      transitions:
+        success:
+        - "And"
+      parameters:
+        componentName: "Google Sheets"
+        componentId: "modular-google-sheets-input-v0"
+        inputId: "google-sheets-input-v0"
+        google-sheets-input-v0:
+          connection:
+            authType: "OAUTH_USER_TOKENS"
+            secretReferenceId: "sindisiwej-google-sheets"
+          connectionOptions:
+          spreadsheetName: "UserData"
+          containsHeaderRow: "Yes"
+          mode: "BASIC"
+          cellRange:
+          dataSource: "UserData_sheet1"
+          dataSelection:
+          - "id"
+          - "UserID"
+          - "UserName"
+          - "Country"
+          dataSourceFilter:
+          combineFilters: "AND"
+          limit: "1000"
+          autoDebug: "No"
+        outputId: "snowflake-output-connector-v0"
+        snowflake-output-connector-v0:
+          warehouse: "[Environment Default]"
+          database: "[Environment Default]"
+          schema: "[Environment Default]"
+          tableName: "users"
+          createTableMode: "TRUNCATE_AND_INSERT"
+          primaryKeys:
+          cleanStagedFiles: "Yes"
+          stagePlatform: "SNOWFLAKE"
+          trimStringColumns: "No"
+          stringNullIsNull: "No"
+          snowflake#internalStageType: "USER"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    And:
+      type: "and"
+      transitions:
+        unconditional:
+        - "Run Transformation"
+      parameters:
+        componentName: "And"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Run Transformation:
+      type: "run-transformation"
+      parameters:
+        componentName: "Run Transformation"
+        transformationJob: "SocialMediaData /Join Datasets.tran.yaml"
+        setScalarVariables:
+        setGridVariables:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+design:
+  components:
+    Start:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1
+    Excel Query:
+      position:
+        x: 160
+        "y": 0
+      tempMetlId: 2
+    Google Sheets:
+      position:
+        x: 160
+        "y": -120
+      tempMetlId: 3
+    And:
+      position:
+        x: 320
+        "y": 0
+      tempMetlId: 4
+    Run Transformation:
+      position:
+        x: 480
+        "y": 0
+      tempMetlId: 5

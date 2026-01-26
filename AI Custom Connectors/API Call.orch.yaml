@@ -1,0 +1,57 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+        - "WeatherAPI"
+      parameters:
+        componentName: "Start"
+    WeatherAPI:
+      type: "modular-api-extract-input-v2"
+      parameters:
+        componentName: "WeatherAPI"
+        componentId: "custom_v2-f28376bb-0f92-491c-b174-507b4c23503a"
+        inputId: "api-extract-input-v2"
+        api-extract-input-v2:
+          profile: "custom-f28376bb-0f92-491c-b174-507b4c23503a"
+          endpoint: "Get Forecast Weather"
+          connectionRef:
+            overrides:
+              authType: "API_KEY"
+              key: "key"
+              value: "sindi_weatherapi_key_202601"
+          uriParams:
+          queryParams:
+          headerParams:
+          postBody:
+          pageLimit:
+          logLevel: "ERROR"
+          loadSelectedData: "No"
+        outputId: "snowflake-output-connector-v0"
+        snowflake-output-connector-v0:
+          warehouse: "[Environment Default]"
+          database: "[Environment Default]"
+          schema: "[Environment Default]"
+          tableName: "Customer_Weather_Forecast_Data"
+          createTableMode: "APPEND"
+          cleanStagedFiles: "Yes"
+          stagePlatform: "SNOWFLAKE"
+          snowflake#internalStageType: "USER"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+design:
+  components:
+    Start:
+      position:
+        x: 0
+        "y": 0
+      tempMetlId: 1
+    WeatherAPI:
+      position:
+        x: 160
+        "y": 0
+      tempMetlId: 2
