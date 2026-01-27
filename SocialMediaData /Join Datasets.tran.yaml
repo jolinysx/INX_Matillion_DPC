@@ -69,6 +69,46 @@ pipeline:
           - "Country"
         - - "users.UserName"
           - "UserName"
+    Aggregate Likes by Country:
+      type: "aggregate"
+      sources:
+      - "Join"
+      parameters:
+        componentName: "Aggregate Likes by Country"
+        groupings:
+        - "Country"
+        aggregations:
+        - - "Likes"
+          - "Sum"
+        groupingType: "Group By"
+    Rank Countries:
+      type: "rank"
+      sources:
+      - "Aggregate Likes by Country"
+      parameters:
+        componentName: "Rank Countries"
+        orderingWithinPartitions:
+        - - "sum_Likes"
+          - "Descending"
+        functions:
+        - - "Row Number"
+          - "rank"
+        partitionData:
+        includeInputColumns: "Yes"
+    Rewrite Country Rankings:
+      type: "rewrite-table"
+      sources:
+      - "Rank Countries"
+      parameters:
+        componentName: "Rewrite Country Rankings"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "CountryLikesRanking"
+        orderBy:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
     Rewrite Table:
       type: "rewrite-table"
       sources:
@@ -105,8 +145,23 @@ design:
         x: 550
         "y": 10
       tempMetlId: 4
+    Aggregate Likes by Country:
+      position:
+        x: 710
+        "y": -50
+      tempMetlId: 6
+    Rank Countries:
+      position:
+        x: 910
+        "y": -50
+      tempMetlId: 7
+    Rewrite Country Rankings:
+      position:
+        x: 1110
+        "y": -50
+      tempMetlId: 8
     Rewrite Table:
       position:
         x: 710
-        "y": 10
+        "y": 70
       tempMetlId: 5

@@ -137,3 +137,13 @@ design:
         x: 480
         "y": 0
       tempMetlId: 5
+  notes:
+    "1":
+      position:
+        x: 620
+        "y": -260
+      size:
+        height: 710
+        width: 300
+      theme: "white"
+      content: ""

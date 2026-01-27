@@ -1,0 +1,43 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    Generate worksheet names:
+      type: "fixed-flow"
+      parameters:
+        componentName: "Generate worksheet names"
+        columns:
+        - - "WORKSHEET_NAME"
+          - "VARCHAR"
+          - ""
+          - ""
+        values:
+        - - "ITEMS"
+        - - "ORDERS"
+        - - "ORDER_ITEMS"
+    ' Create SHEET_NAMES':
+      type: "rewrite-table"
+      sources:
+      - "Generate worksheet names"
+      parameters:
+        componentName: " Create SHEET_NAMES"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "GW_SHEET_NAMES"
+        orderBy:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+design:
+  components:
+    Generate worksheet names:
+      position:
+        x: -320
+        "y": -160
+      tempMetlId: 1
+    ' Create SHEET_NAMES':
+      position:
+        x: -180
+        "y": -160
+      tempMetlId: 2

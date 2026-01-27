@@ -1,0 +1,204 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+        - "Run Create SHEET_NAMES"
+        - "GW_CUSTOMER_ACCOUNTS"
+      parameters:
+        componentName: "Start"
+    Run Create SHEET_NAMES:
+      type: "run-transformation"
+      transitions:
+        success:
+        - "Table Iterator"
+      parameters:
+        componentName: "Run Create SHEET_NAMES"
+        transformationJob: "Snowflake Quickstart/Create SHEET_NAMES.tran.yaml"
+        setScalarVariables:
+        setGridVariables:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Table Iterator:
+      type: "table-iterator"
+      transitions:
+        success:
+        - "Wait for loads"
+      iterationTarget: "Excel Query"
+      parameters:
+        componentName: "Table Iterator"
+        mode: "Basic"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "GW_SHEET_NAMES"
+        concurrency: "Concurrent"
+        columnMapping:
+        - - "WORKSHEET_NAME"
+          - "worksheet_name"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Excel Query:
+      type: "excel-query"
+      parameters:
+        componentName: "Excel Query"
+        basicAdvancedMode: "Advanced"
+        storageType: "Amazon S3 Storage"
+        storageUrl: "s3://devrel.matillion.com/solutions/GreenWave/store_lite.xlsx"
+        containsHeaderRow: "Yes"
+        connectionOptions:
+        type: "Standard"
+        primaryKeys:
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "GW_${worksheet_name}"
+        stage: "[Custom]"
+        stagePlatform: "Snowflake Managed"
+        loadOptions:
+        autoDebug: "Off"
+        sqlQuery: " SELECT * FROM ${worksheet_name}"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    GW_CUSTOMER_ACCOUNTS:
+      type: "create-table-v2"
+      transitions:
+        success:
+        - "Load Customer 360 Data"
+      parameters:
+        componentName: "GW_CUSTOMER_ACCOUNTS"
+        createMethod: "Replace"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        table: "GW_CUSTOMER_ACCOUNTS"
+        snowflakeTableType: "Permanent"
+        columns:
+        - - "DATA_VALUE "
+          - "VARIANT"
+          - ""
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        defaultDdlCollation:
+        primaryKeys:
+        clusteringKeys:
+        dataRetentionTimeInDays:
+        comment:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Load Customer 360 Data:
+      type: "s3-load"
+      transitions:
+        success:
+        - "Wait for loads"
+      parameters:
+        componentName: "Load Customer 360 Data"
+        stage: "[Custom]"
+        authentication: "Credentials"
+        s3ObjectPrefix: "s3://devrel.matillion.com"
+        pattern: "solutions/GreenWave/customer_accounts.json"
+        encryption: "None"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "GW_CUSTOMER_ACCOUNTS"
+        loadColumns:
+        - "DATA_VALUE "
+        format: "[Custom]"
+        fileType: "JSON"
+        compression: "AUTO"
+        onError: "Abort Statement"
+        sizeLimitB:
+        purgeFiles: "False"
+        truncateColumns: "False"
+        forceLoad: "False"
+        enableOctal: "False"
+        allowDuplicates: "False"
+        stripOuterArray: "False"
+        stripNullValues: "False"
+        ignoreUtf8Errors: "False"
+        nullIf1:
+        trimSpace1: "False"
+        matchByColumnName: "None"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Wait for loads:
+      type: "and"
+      transitions:
+        unconditional:
+        - "Run Calculate Profit and Revenue"
+      parameters:
+        componentName: "Wait for loads"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    Run Calculate Profit and Revenue:
+      type: "run-transformation"
+      parameters:
+        componentName: "Run Calculate Profit and Revenue"
+        transformationJob: "Snowflake Quickstart/Calculate Profit and Revenue.tran.yaml"
+        setScalarVariables:
+        setGridVariables:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+  variables:
+    worksheet_name:
+      metadata:
+        type: "TEXT"
+        description: ""
+        scope: "COPIED"
+        visibility: "PRIVATE"
+      defaultValue: "ITEMS"
+design:
+  components:
+    Start:
+      position:
+        x: -30
+        "y": -80
+      tempMetlId: 1
+    Run Create SHEET_NAMES:
+      position:
+        x: 160
+        "y": 0
+      tempMetlId: 2
+    Table Iterator:
+      position:
+        x: 280
+        "y": -20
+      tempMetlId: 3
+    Excel Query:
+      position:
+        x: 280
+        "y": -20
+      tempMetlId: 4
+    GW_CUSTOMER_ACCOUNTS:
+      position:
+        x: 160
+        "y": -130
+      tempMetlId: 5
+    Load Customer 360 Data:
+      position:
+        x: 280
+        "y": -130
+      tempMetlId: 6
+    Wait for loads:
+      position:
+        x: 430
+        "y": -50
+      tempMetlId: 7
+    Run Calculate Profit and Revenue:
+      position:
+        x: 550
+        "y": -50
+      tempMetlId: 8
